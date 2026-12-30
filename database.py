@@ -5,7 +5,7 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import declarative_base, sessionmaker
 
 # Формат строки подключения:
-# postgresql://<username>:<password>@<host>:<port>/<db_name>
+# postgresql+psycopg2://<username>:<password>@<host>:<port>/<db_name>
 # Значение берётся из файла .env (пример: .env.example), чтобы пароль не попадал в git
 load_dotenv()
 DATABASE_URL = os.environ.get("DATABASE_URL")
