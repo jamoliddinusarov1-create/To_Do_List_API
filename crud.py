@@ -6,7 +6,8 @@ import schemas
 
 # 1. READ: Получить список задач с пагинацией (skip/limit)
 def get_todos(db: Session, skip: int = 0, limit: int = 100) -> List[models.TodoItem]:
-    return db.query(models.TodoItem).offset(skip).limit(limit).all()
+    # Без сортировки порядок строк в PostgreSQL не гарантирован, и страницы могут пересекаться
+    return db.query(models.TodoItem).order_by(models.TodoItem.id).offset(skip).limit(limit).all()
 
 
 # 2. READ: Получить одну задачу по её ID

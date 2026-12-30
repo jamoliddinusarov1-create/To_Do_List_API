@@ -1,5 +1,5 @@
 from typing import List
-from fastapi import Depends, FastAPI, HTTPException, status
+from fastapi import Depends, FastAPI, HTTPException, Query, status
 from sqlalchemy.orm import Session
 
 import crud
@@ -19,7 +19,11 @@ app = FastAPI(
 
 # 1. Получить все задачи
 @app.get("/todos/", response_model=List[schemas.TodoResponse], tags=["Todos"])
-def read_todos(skip: int = 0, limit: int = 100, db: Session = Depends(get_db)):
+def read_todos(
+    skip: int = Query(0, ge=0),
+    limit: int = Query(100, ge=1, le=100),
+    db: Session = Depends(get_db),
+):
     return crud.get_todos(db, skip=skip, limit=limit)
 
 

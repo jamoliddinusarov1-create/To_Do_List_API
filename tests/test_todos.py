@@ -53,3 +53,14 @@ def test_description_can_be_cleared(client):
     response = client.patch(f"/todos/{todo['id']}", json={"description": None})
     assert response.status_code == 200
     assert response.json()["description"] is None
+
+
+def test_pagination(client):
+    ids = [client.post("/todos/", json={"title": str(i)}).json()["id"] for i in range(5)]
+    page = client.get("/todos/", params={"skip": 2, "limit": 2}).json()
+    assert [item["id"] for item in page] == ids[2:4]
+
+
+@pytest.mark.parametrize("params", [{"skip": -1}, {"limit": 0}, {"limit": 101}])
+def test_invalid_pagination_is_rejected(client, params):
+    assert client.get("/todos/", params=params).status_code == 422
