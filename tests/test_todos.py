@@ -34,3 +34,22 @@ def test_delete(client, todo):
 def test_unknown_id_returns_404(client, method):
     kwargs = {"json": {"title": "x"}} if method == "patch" else {}
     assert getattr(client, method)("/todos/999", **kwargs).status_code == 404
+
+
+@pytest.mark.parametrize("title", ["", "   ", "a" * 101, None])
+def test_invalid_title_is_rejected(client, todo, title):
+    assert client.post("/todos/", json={"title": title}).status_code == 422
+    response = client.patch(f"/todos/{todo['id']}", json={"title": title})
+    assert response.status_code == 422
+
+
+def test_null_status_is_rejected(client, todo):
+    response = client.patch(f"/todos/{todo['id']}", json={"is_completed": None})
+    assert response.status_code == 422
+
+
+def test_description_can_be_cleared(client):
+    todo = client.post("/todos/", json={"title": "a", "description": "b"}).json()
+    response = client.patch(f"/todos/{todo['id']}", json={"description": None})
+    assert response.status_code == 200
+    assert response.json()["description"] is None
