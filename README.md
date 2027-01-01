@@ -37,7 +37,7 @@ Swagger hujjati: http://127.0.0.1:8000/docs
 
 | Metod | Manzil | Vazifasi |
 |---|---|---|
-| GET | `/todos/` | Vazifalar ro'yxati (`skip`, `limit` 1 dan 100 gacha) |
+| GET | `/todos/` | Vazifalar ro'yxati (`skip`, `limit` 1 dan 100 gacha, `is_completed` va `search` bo'yicha filtr) |
 | GET | `/todos/{todo_id}` | Bitta vazifa |
 | POST | `/todos/` | Vazifa qo'shish |
 | PATCH | `/todos/{todo_id}` | Vazifani qisman tahrirlash |

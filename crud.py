@@ -1,13 +1,31 @@
 from typing import List, Optional
+from sqlalchemy import or_
 from sqlalchemy.orm import Session
 import models
 import schemas
 
 
 # 1. READ: Получить список задач с пагинацией (skip/limit)
-def get_todos(db: Session, skip: int = 0, limit: int = 100) -> List[models.TodoItem]:
+def get_todos(
+    db: Session,
+    skip: int = 0,
+    limit: int = 100,
+    is_completed: Optional[bool] = None,
+    search: Optional[str] = None,
+) -> List[models.TodoItem]:
+    query = db.query(models.TodoItem)
+    if is_completed is not None:
+        query = query.filter(models.TodoItem.is_completed == is_completed)
+    if search:
+        # autoescape: символы % и _ ищутся как обычный текст
+        query = query.filter(
+            or_(
+                models.TodoItem.title.icontains(search, autoescape=True),
+                models.TodoItem.description.icontains(search, autoescape=True),
+            )
+        )
     # Без сортировки порядок строк в PostgreSQL не гарантирован, и страницы могут пересекаться
-    return db.query(models.TodoItem).order_by(models.TodoItem.id).offset(skip).limit(limit).all()
+    return query.order_by(models.TodoItem.id).offset(skip).limit(limit).all()
 
 
 # 2. READ: Получить одну задачу по её ID

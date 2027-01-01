@@ -64,3 +64,21 @@ def test_pagination(client):
 @pytest.mark.parametrize("params", [{"skip": -1}, {"limit": 0}, {"limit": 101}])
 def test_invalid_pagination_is_rejected(client, params):
     assert client.get("/todos/", params=params).status_code == 422
+
+
+def test_filter_and_search(client):
+    for todo in (
+        {"title": "Buy bread", "is_completed": True},
+        {"title": "Call mom", "description": "ask about BREAD"},
+        {"title": "Save 50%"},
+    ):
+        assert client.post("/todos/", json=todo).status_code == 201
+
+    def titles(**params):
+        return [item["title"] for item in client.get("/todos/", params=params).json()]
+
+    assert titles(is_completed=True) == ["Buy bread"]
+    assert titles(is_completed=False) == ["Call mom", "Save 50%"]
+    assert titles(search="bread") == ["Buy bread", "Call mom"]
+    assert titles(search="bread", is_completed=False) == ["Call mom"]
+    assert titles(search="%") == ["Save 50%"]

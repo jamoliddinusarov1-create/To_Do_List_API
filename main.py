@@ -1,4 +1,4 @@
-from typing import List
+from typing import List, Optional
 from fastapi import Depends, FastAPI, HTTPException, Query, status
 from sqlalchemy.orm import Session
 
@@ -22,9 +22,13 @@ app = FastAPI(
 def read_todos(
     skip: int = Query(0, ge=0),
     limit: int = Query(100, ge=1, le=100),
+    is_completed: Optional[bool] = Query(None, description="Фильтр по статусу"),
+    search: Optional[str] = Query(None, description="Поиск в заголовке и описании"),
     db: Session = Depends(get_db),
 ):
-    return crud.get_todos(db, skip=skip, limit=limit)
+    return crud.get_todos(
+        db, skip=skip, limit=limit, is_completed=is_completed, search=search
+    )
 
 
 # 2. Получить задачу по ID
